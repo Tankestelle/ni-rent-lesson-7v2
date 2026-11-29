@@ -10,8 +10,8 @@ class Manager:
         self.transfers = []
         self.bills = []
 
-        self.min_transfer_amount: float | None = None
-        self.max_transfer_amount: float | None = None
+        self.min_transfer_amount: float | None = parameters.min_transfer_pln
+        self.max_transfer_amount: float | None = parameters.max_transfer_pln
        
         self.load_data()
 
@@ -125,6 +125,6 @@ class Manager:
         for transfer in self.transfers:
             too_low = (self.min_transfer_amount is not None and transfer.amount_pln < self.min_transfer_amount)
             too_high = (self.max_transfer_amount is not None and transfer.amount_pln > self.max_transfer_amount)
-            if not too_low and not too_high:
+            if too_low or too_high:
                 invalid.append(transfer)
         return invalid
