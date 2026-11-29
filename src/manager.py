@@ -9,6 +9,9 @@ class Manager:
         self.tenants = {}
         self.transfers = []
         self.bills = []
+
+        self.min_transfer_amount: float | None = None
+        self.max_transfer_amount: float | None = None
        
         self.load_data()
 
@@ -25,10 +28,7 @@ class Manager:
         return True
     
     def get_apartment(self, apartment_key: str) -> Apartment | None:
-        for apartment in self.apartments.values():
-            if apartment.key == apartment_key:
-                return apartment
-        return None
+        return self.apartments.get(apartment_key) 
 
     def get_apartment_costs(self, apartment_key: str, year: int = None, month: int = None) -> float | None:
         if month is not None and (month < 1 or month > 12):
@@ -115,3 +115,16 @@ class Manager:
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
         return any([bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month])
+
+    def set_transfer_limits(self, min_amount: float | None = None, max_amount: float | None = None) -> None:
+        self.min_transfer_amount = min_amount
+        self.max_transfer_amount = max_amount
+
+    def validate_transfers(self) -> list[Transfer]:
+        invalid: list[Transfer] = []
+        for transfer in self.transfers:
+            too_low = (self.min_transfer_amount is not None and transfer.amount_pln < self.min_transfer_amount)
+            too_high = (self.max_transfer_amount is not None and transfer.amount_pln > self.max_transfer_amount)
+            if not too_low and not too_high:
+                invalid.append(transfer)
+        return invalid
